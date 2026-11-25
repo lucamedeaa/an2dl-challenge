@@ -1,0 +1,21 @@
+[project]
+name = "an2dl-challenge"
+version = "0.1.0"
+description = "AN2DL Image Classification Challenge 2026-2027"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "torch",
+    "torchvision",
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "scikit-learn",
+    "pillow",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel",
+    "pytest",
+]

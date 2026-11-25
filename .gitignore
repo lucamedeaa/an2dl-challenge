@@ -1,0 +1,91 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+.jupyter/
+
+# IDEs and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Operating systems
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+
+# Raw and processed datasets
+/dataset/
+/datasets/
+/data/raw/
+/data/processed/
+/data/train/
+/data/test/
+/train/
+/test/
+
+# Model weights and checkpoints
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+/checkpoints/
+/weights/
+
+# Training outputs and generated artifacts
+/runs/
+/outputs/
+/results/
+/artifacts/
+/submissions/
+/logs/
+
+*.log
+*.npy
+*.npz
+*.pkl
+*.pickle
+
+# Experiment tracking tools
+wandb/
+mlruns/
+lightning_logs/
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+# Credentials and secrets
+kaggle.json
+.kaggle/
+*.pem
+*.key
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+.cache/
