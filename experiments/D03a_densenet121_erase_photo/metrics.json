@@ -1,0 +1,19 @@
+{
+  "selected_by": "weighted_f1",
+  "best_phase": "fine_tune",
+  "best_epoch": 30,
+  "parameters": 6964106,
+  "training_seconds": 1597.61,
+  "best_checkpoint": "best.pt",
+  "standard": {
+    "accuracy": 0.8197747183979975,
+    "macro_f1": 0.7892162098331926,
+    "weighted_f1": 0.8174267282663216
+  },
+  "tta": {
+    "accuracy": 0.8423028785982478,
+    "macro_f1": 0.8264047144768147,
+    "weighted_f1": 0.839759124357963
+  },
+  "current_session_wall_seconds": 1632.87
+}

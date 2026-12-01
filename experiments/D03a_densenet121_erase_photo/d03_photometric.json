@@ -1,0 +1,23 @@
+{
+  "brightness": [
+    0.65,
+    1.0
+  ],
+  "contrast": [
+    0.85,
+    1.05
+  ],
+  "saturation": [
+    0.85,
+    1.0
+  ],
+  "p_color": 0.5,
+  "blur_kernel": 5,
+  "blur_sigma": [
+    0.1,
+    0.5
+  ],
+  "p_blur": 0.3,
+  "replaces": "RandomApply(ColorJitter(brightness=0.1, contrast=0.1), p=0.5)",
+  "calibration": "2 giri su 400 immagini di train vs test (image_statistics.csv)"
+}
