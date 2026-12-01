@@ -2,6 +2,9 @@
 
 Same training protocol as an2dl_cv_member.py (head warm-up, full fine-tuning, AdamW,
 cosine schedule, best checkpoint by validation weighted F1, resumable checkpoints).
+Defaults reproduce the N02 recipe: ConvNeXt Base IN22K at 384 px, D4 augmentation,
+backbone LR 1e-5, head LR 3e-4, weight decay 0.01, dropout 0.2, gradient clipping 1.0,
+label smoothing 0.05, no class weights, effective batch 16.
 Additions for large backbones:
   * timm models with ImageNet-22K weights (--model);
   * gradient accumulation (--accum-steps) to keep the effective batch size on small GPUs;
@@ -9,9 +12,7 @@ Additions for large backbones:
   * test probabilities of the selected checkpoint (test_standard.csv, optional test_tta.csv).
 
 Example:
-    python -u an2dl_cv_convnext.py --root . --fold 0 --out results/cv_convnext_base/fold_0 \
-        --model convnext_base.fb_in22k_ft_in1k_384 --size 384 --batch-size 8 --accum-steps 2 \
-        --head-epochs 3 --epochs 25 --backbone-lr 1e-4 --fine-head-lr 2e-4 --weighted --amp --tta
+    python -u an2dl_cv_convnext.py --root . --fold 0 --out results/cv_convnext_base/fold_0 --amp --tta
 """
 import argparse
 import hashlib
@@ -41,12 +42,19 @@ class RandomQuarterTurn:
         return TF.rotate(image, 90 * random.randrange(4))
 
 
-def get_transforms(size, mean, std, profile="standard"):
-    # Same augmentation profiles as the shared trainer; normalization from the pretrained weights.
+def get_transforms(size, mean, std, profile="d4", interpolation="bicubic"):
+    # Resize and normalization follow the pretrained weights; "d4" uses only the eight
+    # flips/quarter turns of the square, the other profiles match the shared trainer.
+    mode = InterpolationMode.BICUBIC if interpolation == "bicubic" else InterpolationMode.BILINEAR
+    resize = transforms.Resize((size, size), interpolation=mode, antialias=True)
     common = [transforms.ToTensor(), transforms.Normalize(mean, std)]
+    val = transforms.Compose([resize, *common])
+    if profile == "d4":
+        train = transforms.Compose([resize, transforms.RandomHorizontalFlip(), RandomQuarterTurn(), *common])
+        return train, val
     stronger = profile == "zoom"
     train = transforms.Compose([
-        transforms.Resize((size, size), antialias=True),
+        resize,
         transforms.RandomHorizontalFlip(), transforms.RandomVerticalFlip(),
         RandomQuarterTurn(),
         transforms.RandomApply([transforms.RandomAffine(
@@ -57,18 +65,21 @@ def get_transforms(size, mean, std, profile="standard"):
         *common,
         *([transforms.RandomErasing(p=0.15, scale=(0.005, 0.025), ratio=(0.5, 2.0), value=0)] if profile == "erase" else []),
     ])
-    val = transforms.Compose([transforms.Resize((size, size), antialias=True), *common])
     return train, val
 
 
 def build_model(name, classes, dropout, drop_path, pretrained):
     model = timm.create_model(name, pretrained=pretrained, num_classes=classes,
                               drop_rate=dropout, drop_path_rate=drop_path)
-    head = model.get_classifier()
-    # Head warm-up also trains the final norm of the timm head, when present.
-    head_module = model.head if hasattr(model, 'head') and isinstance(model.head, nn.Module) else head
+    # The head module holds dropout and the new linear layer; its final norm stays with the
+    # backbone, so only the linear layer is trained during the head warm-up.
+    head = model.head if isinstance(getattr(model, 'head', None), nn.Module) else model.get_classifier()
     blocks = [model.stages[-1]] if hasattr(model, 'stages') else []
-    return model, head_module, blocks
+    return model, head, blocks
+
+
+def head_parameters(model, head):
+    return list(model.get_classifier().parameters())
 
 
 def seed_all(seed, deterministic):
@@ -95,7 +106,7 @@ def metrics(y, pred, labels):
 
 
 def run_epoch(model, head, blocks, loader, criterion, device, labels, phase,
-              optimizer=None, scaler=None, amp=False, accum_steps=1, max_batches=None):
+              optimizer=None, scaler=None, amp=False, accum_steps=1, grad_clip=0.0, max_batches=None):
     training = optimizer is not None
     model.train(training)
     if training and phase != 'fine_tune':
@@ -120,6 +131,9 @@ def run_epoch(model, head, blocks, loader, criterion, device, labels, phase,
                 # Gradients of accum_steps mini-batches are summed before each update.
                 scaler.scale(loss / accum_steps).backward()
                 if (i + 1) % accum_steps == 0 or i + 1 == steps:
+                    if grad_clip > 0:
+                        scaler.unscale_(optimizer)
+                        nn.utils.clip_grad_norm_([p for g in optimizer.param_groups for p in g['params']], grad_clip)
                     scaler.step(optimizer)
                     scaler.update()
                     optimizer.zero_grad(set_to_none=True)
@@ -222,21 +236,22 @@ def fingerprint(dataset):
 
 
 def configure_phase(model, head, blocks, phase, args, epochs, amp):
+    trainable_head = head_parameters(model, head)
     for param in model.parameters():
         param.requires_grad_(phase == 'fine_tune')
-    for param in head.parameters():
+    for param in trainable_head:
         param.requires_grad_(True)
     if phase == 'partial':
         for block in blocks:
             for param in block.parameters():
                 param.requires_grad_(True)
-    head_ids = {id(p) for p in head.parameters()}
+    head_ids = {id(p) for p in trainable_head}
     if phase == 'head':
-        groups = [{'params': list(head.parameters()), 'lr': args.head_lr}]
+        groups = [{'params': trainable_head, 'lr': args.head_lr}]
     else:
         groups = [{'params': [p for p in model.parameters() if p.requires_grad and id(p) not in head_ids],
                    'lr': args.backbone_lr},
-                  {'params': list(head.parameters()), 'lr': args.fine_head_lr}]
+                  {'params': trainable_head, 'lr': args.fine_head_lr}]
     optimizer = torch.optim.AdamW(groups, weight_decay=args.weight_decay)
     scheduler = None if phase == 'head' else torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
     scaler = torch.amp.GradScaler('cuda', enabled=amp)
@@ -255,19 +270,20 @@ def parse_args():
     p.add_argument('--accum-steps', type=int, default=2, help='Mini-batches per optimizer step; effective batch = batch-size x accum-steps')
     p.add_argument('--size', type=int, default=384)
     p.add_argument('--workers', type=int, default=4)
-    p.add_argument('--seed', type=int, default=123)
+    p.add_argument('--seed', type=int, default=42)
     p.add_argument('--head-epochs', type=int, default=3)
     p.add_argument('--partial-epochs', type=int, default=0, help='Optional extra last-stage-only phase before full fine-tuning')
-    p.add_argument('--epochs', type=int, default=25, help='Full fine-tuning epochs')
-    p.add_argument('--head-lr', type=float, default=1e-3)
-    p.add_argument('--backbone-lr', type=float, default=1e-4)
-    p.add_argument('--fine-head-lr', type=float, default=2e-4)
-    p.add_argument('--weight-decay', type=float, default=1e-4)
-    p.add_argument('--dropout', type=float, default=.3)
+    p.add_argument('--epochs', type=int, default=20, help='Full fine-tuning epochs')
+    p.add_argument('--head-lr', type=float, default=3e-4)
+    p.add_argument('--backbone-lr', type=float, default=1e-5)
+    p.add_argument('--fine-head-lr', type=float, default=3e-4)
+    p.add_argument('--weight-decay', type=float, default=.01)
+    p.add_argument('--dropout', type=float, default=.2)
     p.add_argument('--drop-path', type=float, default=0.0, help='Stochastic depth rate of the backbone')
     p.add_argument('--label-smoothing', type=float, default=.05)
-    p.add_argument('--patience', type=int, default=9)
-    p.add_argument('--augmentation', choices=['standard', 'zoom', 'erase'], default='standard')
+    p.add_argument('--grad-clip', type=float, default=1.0, help='Max gradient norm; zero disables clipping')
+    p.add_argument('--patience', type=int, default=7)
+    p.add_argument('--augmentation', choices=['d4', 'standard', 'zoom', 'erase'], default='d4')
     p.add_argument('--weighted', action='store_true', help='Inverse square-root frequency weights in training loss')
     p.add_argument('--amp', action='store_true', help='CUDA FP16 training; evaluation always FP32')
     p.add_argument('--grad-checkpoint', action='store_true', help='Recompute activations in backward to save GPU memory')
@@ -288,7 +304,7 @@ def parse_args():
         p.error('Invalid training configuration')
     if not all(np.isfinite(x) and x > 0 for x in (args.head_lr, args.backbone_lr, args.fine_head_lr)) \
             or not 0 <= args.dropout < 1 or not 0 <= args.drop_path < 1 or not 0 <= args.label_smoothing <= 1 \
-            or not np.isfinite(args.weight_decay) or args.weight_decay < 0:
+            or not np.isfinite(args.weight_decay) or args.weight_decay < 0 or args.grad_clip < 0:
         p.error('Invalid learning rate or regularization')
     return args
 
@@ -356,7 +372,8 @@ def train_member():
     data_cfg = timm.get_pretrained_cfg(args.model)
     data_cfg = data_cfg.to_dict() if data_cfg is not None else {}
     mean, std = list(data_cfg.get('mean', (0.485, 0.456, 0.406))), list(data_cfg.get('std', (0.229, 0.224, 0.225)))
-    train_transform, val_transform = get_transforms(args.size, mean, std, args.augmentation)
+    interpolation = data_cfg.get('interpolation', 'bicubic')
+    train_transform, val_transform = get_transforms(args.size, mean, std, args.augmentation, interpolation)
     folds_path, train, val = load_folds(root, args, train_transform, val_transform)
 
     labels = sorted(train.samples['label'].astype(int).unique().tolist())
@@ -375,7 +392,8 @@ def train_member():
     identity.update({'schema': 1, 'folds_sha256': sha256(folds_path),
                      'train_fingerprint': fingerprint(train), 'val_fingerprint': fingerprint(val),
                      'labels': labels, 'class_counts': counts.tolist(), 'train_samples': len(train),
-                     'val_samples': len(val), 'device': device.type, 'mean': mean, 'std': std})
+                     'val_samples': len(val), 'device': device.type, 'mean': mean, 'std': std,
+                     'interpolation': interpolation})
     environment = {'torch': str(torch.__version__), 'torchvision': str(torchvision.__version__), 'timm': str(timm.__version__),
                    'cuda': torch.version.cuda, 'gpu': torch.cuda.get_device_name(0) if device.type == 'cuda' else None}
 
@@ -477,7 +495,7 @@ def train_member():
             seed_all(epoch_seed, args.deterministic)
             cap = 2 * args.accum_steps if args.smoke else None
             train_stats = run_epoch(model, head, blocks, loader(train, True, epoch_seed), criterion, device, labels, phase,
-                                    optimizer, scaler, args.amp, args.accum_steps, cap)
+                                    optimizer, scaler, args.amp, args.accum_steps, args.grad_clip, cap)
             val_stats = run_epoch(model, head, blocks, loader(val, False, epoch_seed + 50000), val_criterion, device,
                                   labels, phase, max_batches=cap)
             score = val_stats[args.metric]
