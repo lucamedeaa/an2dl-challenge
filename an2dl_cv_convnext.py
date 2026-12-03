@@ -9,7 +9,11 @@ Additions for large backbones:
   * timm models with ImageNet-22K weights (--model);
   * gradient accumulation (--accum-steps) to keep the effective batch size on small GPUs;
   * optional gradient checkpointing and stochastic depth (--drop-path);
-  * test probabilities of the selected checkpoint (test_standard.csv, optional test_tta.csv).
+  * test probabilities of the selected checkpoint (test_standard.csv, optional test_tta.csv);
+  * optional self-training (--pseudo-dir): during fine-tuning every real mini-batch is
+    followed by a mini-batch of test images with the soft labels of the fold's teacher
+    (pseudo_fold_k.csv from an2dl_cv_teacher.py), weighted by teacher reliability and
+    shown with a stronger augmentation than the real images (noisy student).
 
 Example:
     python -u an2dl_cv_convnext.py --root . --fold 0 --out results/cv_convnext_base/fold_0 --amp --tta
@@ -68,6 +72,31 @@ def get_transforms(size, mean, std, profile="d4", interpolation="bicubic"):
     return train, val
 
 
+class PseudoImages(Dataset):
+    """Test images with soft targets and per-image weights from a fold-wise teacher."""
+
+    def __init__(self, folder, frame, transform):
+        self.folder, self.transform = folder, transform
+        self.ids = frame.id.tolist()
+        self.targets = torch.tensor(frame[[f'p_{i}' for i in range(10)]].to_numpy(), dtype=torch.float32)
+        self.weights = torch.tensor(frame.weight.to_numpy(), dtype=torch.float32)
+
+    def __len__(self):
+        return len(self.ids)
+
+    def __getitem__(self, index):
+        with Image.open(self.folder / f'{self.ids[index]}.png') as image:
+            return self.transform(image.convert('RGB')), self.targets[index], self.weights[index]
+
+
+def endless(make_loader):
+    epoch = 0
+    while True:
+        for batch in make_loader(epoch):
+            yield batch
+        epoch += 1
+
+
 def build_model(name, classes, dropout, drop_path, pretrained):
     model = timm.create_model(name, pretrained=pretrained, num_classes=classes,
                               drop_rate=dropout, drop_path_rate=drop_path)
@@ -106,7 +135,8 @@ def metrics(y, pred, labels):
 
 
 def run_epoch(model, head, blocks, loader, criterion, device, labels, phase,
-              optimizer=None, scaler=None, amp=False, accum_steps=1, grad_clip=0.0, max_batches=None):
+              optimizer=None, scaler=None, amp=False, accum_steps=1, grad_clip=0.0, max_batches=None,
+              pseudo=None, pseudo_weight=1.0):
     training = optimizer is not None
     model.train(training)
     if training and phase != 'fine_tune':
@@ -130,6 +160,15 @@ def run_epoch(model, head, blocks, loader, criterion, device, labels, phase,
             if training:
                 # Gradients of accum_steps mini-batches are summed before each update.
                 scaler.scale(loss / accum_steps).backward()
+                if pseudo is not None:
+                    # Separate backward pass: memory stays that of one mini-batch.
+                    xp, qp, wp = next(pseudo)
+                    xp = xp.to(device, non_blocking=True).contiguous(memory_format=torch.channels_last)
+                    qp, wp = qp.to(device, non_blocking=True), wp.to(device, non_blocking=True)
+                    with torch.autocast(device_type='cuda', dtype=torch.float16, enabled=amp):
+                        soft = -(qp * torch.log_softmax(model(xp).float(), 1)).sum(1)
+                        pseudo_loss = (wp * soft).sum() / wp.sum().clamp_min(1e-6)
+                    scaler.scale(pseudo_weight * pseudo_loss / accum_steps).backward()
                 if (i + 1) % accum_steps == 0 or i + 1 == steps:
                     if grad_clip > 0:
                         scaler.unscale_(optimizer)
@@ -291,6 +330,12 @@ def parse_args():
     p.add_argument('--tta', action='store_true', help='Also export 8-view TTA validation predictions')
     p.add_argument('--test-modes', choices=['none', 'standard', 'both'], default='standard',
                    help='Test probabilities exported with the selected checkpoint')
+    p.add_argument('--pseudo-dir', type=Path, default=None, help='Folder with pseudo_fold_k.csv from an2dl_cv_teacher.py')
+    p.add_argument('--pseudo-ratio', type=float, default=1.0, help='Pseudo-labelled images per real image in each step')
+    p.add_argument('--pseudo-weight', type=float, default=1.0, help='Weight of the pseudo-label loss')
+    p.add_argument('--pseudo-min-conf', type=float, default=0.0, help='Drop pseudo-labels below this teacher confidence')
+    p.add_argument('--pseudo-augmentation', choices=['d4', 'standard', 'zoom', 'erase'], default='standard',
+                   help='Augmentation of the pseudo-labelled images (stronger than the real ones: noisy student)')
     p.add_argument('--checkpoint-every', type=int, default=3)
     p.add_argument('--resume', action='store_true', help='Resume same config from last.pt; if training finished, regenerate missing exports')
     p.add_argument('--max-epochs-this-run', type=int, default=0, help='Stop cleanly after N completed epochs; zero = unlimited')
@@ -304,7 +349,8 @@ def parse_args():
         p.error('Invalid training configuration')
     if not all(np.isfinite(x) and x > 0 for x in (args.head_lr, args.backbone_lr, args.fine_head_lr)) \
             or not 0 <= args.dropout < 1 or not 0 <= args.drop_path < 1 or not 0 <= args.label_smoothing <= 1 \
-            or not np.isfinite(args.weight_decay) or args.weight_decay < 0 or args.grad_clip < 0:
+            or not np.isfinite(args.weight_decay) or args.weight_decay < 0 or args.grad_clip < 0 \
+            or args.pseudo_ratio <= 0 or args.pseudo_weight < 0 or not 0 <= args.pseudo_min_conf < 1:
         p.error('Invalid learning rate or regularization')
     return args
 
@@ -389,6 +435,13 @@ def train_member():
     # Session-specific arguments are excluded from the resume identity.
     identity = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()
                 if k not in ('root', 'out', 'resume', 'max_epochs_this_run', 'checkpoint_every', 'workers', 'test_modes')}
+    pseudo_frame = None
+    if args.pseudo_dir is not None:
+        pseudo_path = args.pseudo_dir.resolve() / f'pseudo_fold_{args.fold}.csv'
+        pseudo_frame = pd.read_csv(pseudo_path, dtype={'id': str})
+        pseudo_frame = pseudo_frame[pseudo_frame.confidence >= args.pseudo_min_conf].reset_index(drop=True)
+        identity['pseudo_sha256'] = sha256(pseudo_path)
+        print(f'Pseudo-labels: {len(pseudo_frame)} test images | mean weight {pseudo_frame.weight.mean():.3f}', flush=True)
     identity.update({'schema': 1, 'folds_sha256': sha256(folds_path),
                      'train_fingerprint': fingerprint(train), 'val_fingerprint': fingerprint(val),
                      'labels': labels, 'class_counts': counts.tolist(), 'train_samples': len(train),
@@ -459,6 +512,14 @@ def train_member():
     criterion = nn.CrossEntropyLoss(weight=weights, label_smoothing=args.label_smoothing)
     val_criterion = nn.CrossEntropyLoss()
 
+    pseudo_iter = None
+    if pseudo_frame is not None:
+        pseudo_tf, _ = get_transforms(args.size, mean, std, args.pseudo_augmentation, interpolation)
+        pseudo_set = PseudoImages(root / 'data/raw/test', pseudo_frame, pseudo_tf)
+        pseudo_batch = max(1, round(args.batch_size * args.pseudo_ratio))
+        pseudo_iter = endless(lambda e: DataLoader(pseudo_set, batch_size=pseudo_batch, shuffle=True, drop_last=True,
+                                                   generator=torch.Generator().manual_seed(args.seed + 7 * e),
+                                                   worker_init_fn=seed_worker, num_workers=args.workers, pin_memory=pin))
     history = state['history'] if state else []
     best = state['best'] if state else -float('inf')
     best_file = state['best_file'] if state else None
@@ -495,7 +556,8 @@ def train_member():
             seed_all(epoch_seed, args.deterministic)
             cap = 2 * args.accum_steps if args.smoke else None
             train_stats = run_epoch(model, head, blocks, loader(train, True, epoch_seed), criterion, device, labels, phase,
-                                    optimizer, scaler, args.amp, args.accum_steps, args.grad_clip, cap)
+                                    optimizer, scaler, args.amp, args.accum_steps, args.grad_clip, cap,
+                                    pseudo_iter if phase == 'fine_tune' else None, args.pseudo_weight)
             val_stats = run_epoch(model, head, blocks, loader(val, False, epoch_seed + 50000), val_criterion, device,
                                   labels, phase, max_batches=cap)
             score = val_stats[args.metric]

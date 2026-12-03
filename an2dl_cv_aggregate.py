@@ -51,7 +51,7 @@ def main():
 
     # The same backbone, data and hyperparameters are required in every fold.
     configs = [json.loads((d / 'config.json').read_text()) for d in dirs]
-    per_fold_keys = ('fold', 'train_fingerprint', 'val_fingerprint', 'class_counts', 'train_samples', 'val_samples', 'out', 'root')
+    per_fold_keys = ('fold', 'pseudo_sha256', 'train_fingerprint', 'val_fingerprint', 'class_counts', 'train_samples', 'val_samples', 'out', 'root')
     environment_keys = ('gpu', 'cuda', 'torch', 'torchvision', 'timm', 'device', 'batch_size', 'accum_steps')
     for k in environment_keys:
         if len({str(c.get(k)) for c in configs}) > 1:
