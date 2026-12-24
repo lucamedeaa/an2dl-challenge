@@ -1,4 +1,4 @@
-# AN2DL 2026–27 — 28-Team
+# AN2DL 2026–27 Challenge — 28-Team
 
 Reproducibility material accompanying the challenge report. Run notebooks from this `reproduction/` directory, not from the repository root. Text and tables saved in the notebooks are historical outputs; embedded figures were removed for a compact portfolio. The evaluation metric is weighted F1. H denotes the fixed group-aware hold-out; CV denotes pooled out-of-fold predictions over five folds; F2 denotes a fold-2 pilot.
 
