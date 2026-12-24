@@ -1,0 +1,109 @@
+% Original, standalone TikZ source for the AN2DL final inference ensembles.
+% Compile in Overleaf with pdfLaTeX. Two PDF pages, one architecture per page.
+\documentclass[multi=tikzpicture,border=6pt]{standalone}
+\usepackage{tikz}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,calc,backgrounds}
+\definecolor{Dino}{HTML}{6E9BC0}
+\definecolor{Siglip}{HTML}{76B4A3}
+\definecolor{Fusion}{HTML}{E8BD70}
+\definecolor{Input}{HTML}{9FB5C5}
+\definecolor{Ink}{HTML}{253F4B}
+
+\tikzset{
+  >=Stealth,
+  every node/.style={font=\sffamily\small,text=Ink},
+  flow/.style={draw=Ink!75, line width=.65pt,-{Stealth[length=2mm]}},
+  wire/.style={draw=Ink!75, line width=.65pt},
+  block/.style={draw=Ink!70,fill=white,minimum height=0.98cm,inner sep=5pt,align=center},
+}
+% A thin 3D block represents one independently trained model checkpoint,
+% not a convolutional feature map or an individual internal layer.
+\newcommand{\slab}[5]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \filldraw[fill=#4!26,draw=Ink!75,line width=.45pt]
+      (0,0) rectangle (#3,.78);
+    \filldraw[fill=#4!13,draw=Ink!75,line width=.45pt]
+      (0,.78)--(.16,.98)--(#3+.16,.98)--(#3,.78)--cycle;
+    \filldraw[fill=#4!60,draw=Ink!75,line width=.45pt]
+      (#3,0)--(#3+.16,.20)--(#3+.16,.98)--(#3,.78)--cycle;
+    \node[font=\sffamily\scriptsize\bfseries] at (#3/2,.39) {#5};
+  \end{scope}
+}
+% Arguments: y position, color, backbone, input size, round, probability alias.
+\newcommand{\modelblock}[6]{%
+  \begin{scope}[shift={(0,#1)}]
+    \draw[draw=#2!85!Ink,line width=1.05pt] (3.4,-1.03) rectangle (9.5,1.03);
+    \node[anchor=north west,font=\sffamily\bfseries\small] at (3.54,.99) {#3};
+    \node[anchor=north east,font=\sffamily\small] at (9.38,.99) {R#5, $#4\times#4$};
+    \foreach \k in {0,...,4}{%
+      \pgfmathsetmacro{\xp}{3.92+1.05*\k}
+      \slab{\xp}{-.40}{.68}{#2}{F\k}
+    }
+    \node[font=\sffamily\scriptsize] at (6.45,-.77)
+      {D4 TTA: mean of 8 views per checkpoint};
+    \node[block,minimum width=2.2cm] (#6) at (11.08,0)
+      {Mean of five folds\\$#6\in\mathbb{R}^{10}$};
+    \draw[flow] (9.5,0)--(#6.west);
+  \end{scope}
+}
+\newcommand{\inputblock}[1]{%
+  \begin{scope}[shift={(0,#1)}]
+    \slab{.45}{-.38}{.83}{Input}{RGB}
+    \node[align=center] at (.91,-.80) {Input image\\$256\times256$};
+  \end{scope}
+}
+\newcommand{\finalclass}[2]{%
+  \node[block,minimum width=2.25cm,fill=Input!12] (#2) at (18.25,#1)
+    {$\displaystyle\arg\max_c q_c$\\Class $0,\ldots,9$};
+}
+\begin{document}
+
+% -------- Figure 1: the 10-checkpoint R2 geometric ensemble --------
+\begin{tikzpicture}[x=1cm,y=1cm,show background rectangle,background rectangle/.style={fill=white}]
+  \node[font=\sffamily\large\bfseries,anchor=west] at (0,2.7)
+    {Round-2 geometric ensemble (10 model checkpoints)};
+  \inputblock{0}
+  \modelblock{1.28}{Dino}{DINOv3 ConvNeXt-B}{384}{2}{D_2}
+  \modelblock{-1.28}{Siglip}{SigLIP2 ViT-B/16}{256}{2}{S_2}
+  \draw[wire] (1.44,.02)--(2.35,.02);
+  \draw[wire] (2.35,-1.28)--(2.35,1.28);
+  \draw[flow] (2.35,1.28)--(3.4,1.28);
+  \draw[flow] (2.35,-1.28)--(3.4,-1.28);
+  \node[block,fill=Fusion!22,minimum width=3.0cm,minimum height=1.45cm]
+    (fusion) at (14.90,0)
+    {\textbf{Geometric fusion}\\$50\%+50\%$\\$q\propto\sqrt{D_2\odot S_2}$\\[-.5pt]\scriptsize normalize to sum 1};
+  \draw[wire] (D_2.east)--(12.78,1.28)--(12.78,-1.28)--(S_2.east);
+  \draw[flow] (12.78,0)--(fusion.west);
+  \finalclass{0}{out}
+  \draw[flow] (fusion.east)--(out.west);
+  \node[font=\sffamily\scriptsize,anchor=west] at (0,-2.62)
+    {D4: four quarter turns with and without reflection; softmax probabilities are averaged before fold fusion.};
+\end{tikzpicture}
+
+% -------- Figure 2: the 20-checkpoint uniform R1 + R2 ensemble --------
+\begin{tikzpicture}[x=1cm,y=1cm,show background rectangle,background rectangle/.style={fill=white}]
+  \node[font=\sffamily\large\bfseries,anchor=west] at (0,5.25)
+    {R1 + R2 uniform arithmetic ensemble (20 model checkpoints)};
+  \inputblock{0}
+  \modelblock{3.75}{Dino}{DINOv3 ConvNeXt-B}{384}{1}{D_1}
+  \modelblock{1.25}{Siglip}{SigLIP2 ViT-B/16}{256}{1}{S_1}
+  \modelblock{-1.25}{Dino}{DINOv3 ConvNeXt-B}{384}{2}{D_2}
+  \modelblock{-3.75}{Siglip}{SigLIP2 ViT-B/16}{256}{2}{S_2}
+  \draw[wire] (1.44,.02)--(2.35,.02);
+  \draw[wire] (2.35,-3.75)--(2.35,3.75);
+  \foreach \yy in {3.75,1.25,-1.25,-3.75}
+    \draw[flow] (2.35,\yy)--(3.4,\yy);
+  \node[block,fill=Fusion!22,minimum width=3.0cm,minimum height=1.5cm]
+    (fusion) at (14.90,0)
+    {\textbf{Arithmetic fusion}\\$25\%$ each\\$q=\frac{D_1+S_1+D_2+S_2}{4}$\\[-.5pt]\scriptsize normalize to sum 1};
+  \draw[wire] (12.78,-3.75)--(12.78,3.75);
+  \foreach \a/\yy in {D_1/3.75,S_1/1.25,D_2/-1.25,S_2/-3.75}
+    \draw[wire] (\a.east)--(12.78,\yy);
+  \draw[flow] (12.78,0)--(fusion.west);
+  \finalclass{0}{out}
+  \draw[flow] (fusion.east)--(out.west);
+  \node[font=\sffamily\scriptsize,anchor=west] at (0,-5.1)
+    {D4: four quarter turns with and without reflection; softmax probabilities are averaged before fold fusion.};
+\end{tikzpicture}
+\end{document}

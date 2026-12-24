@@ -28,6 +28,8 @@ Geometric fusion is computed in log space with a probability floor of `1e-12`.
 
 ![R1 and R2 uniform arithmetic ensemble: four backbone-round blocks of five checkpoints, D4 test-time augmentation, five-fold means and equal-weight arithmetic fusion.](docs/figures/ensemble-r1-r2-arithmetic.svg)
 
+[Editable TikZ source](docs/figures/ensemble_architectures.tex) · [Regenerate the figures](docs/figures/README.md).
+
 ## Results
 
 | Experiment | Weighted F1 (offline) | Public LB |
