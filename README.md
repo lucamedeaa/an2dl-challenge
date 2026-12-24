@@ -1,69 +1,64 @@
-# AN2DL Challenge 2026-2027
+# Astronomical Image Classification under Distribution Shift
 
-## Setup
+**AN2DL 2026–27 · Politecnico di Milano · 28-Team**
 
-Run the following commands from the repository root.
+A data-centric computer vision study of ten-class astronomical image classification under class imbalance, contamination and photometric train–test shift. The competition dataset contains 4,328 labeled images and 14,736 unlabeled test images. We combine pretrained vision backbones, transductive teacher–student learning and shift-aware augmentation.
 
-```bash
-uv sync
-mkdir -p data/raw
-unzip -q ~/Downloads/an2dl2627.zip -d data/raw
-```
+| Final private weighted F1 | Public weighted F1 | Historical OOF weighted F1 (20 models) |
+| :---: | :---: | :---: |
+| **0.8802** | **0.8818** | **0.8687** |
 
-The original competition dataset is not tracked by Git.
+The public and private scores are reported by the team for the completed [Kaggle competition](https://www.kaggle.com/competitions/an2dl2627/leaderboard). The two selected submissions tied on the public split; the private score is the team-level final result. OOF scores are pooled over five group-aware validation folds.
 
-## Dataset Usage
+## Approach
 
-```python
-from pathlib import Path
-from src.data import GalaxyDataset
+- **Data quality:** 4,328 labeled images → 3,995 after visual verification of contamination and one blank image; 3,639 near-duplicate groups for leakage-aware splitting.
+- **Representation learning:** screened ten pretrained backbones; selected DINOv3 ConvNeXt-B (384 px) and SigLIP2 ViT-B (256 px).
+- **Semi-supervised learning:** two rounds of fold-specific teacher–student training on labeled and unlabeled competition images, with calibrated, reliability-weighted soft labels.
+- **Shift-aware training:** a photometric discriminator reached **0.9625 AUROC**; approximately 22% of training images were flagged as noisy versus 2% of test images. We introduced channel permutations, color jitter and class-independent noise injection, and excluded 3,060 chromatically anomalous test images from R1 pseudo-labels.
+- **Inference:** dihedral test-time augmentation, five-fold probability averaging and arithmetic/geometric fusion.
 
-ROOT = Path.cwd()  # Repository root
+## Results
 
-train_dataset = GalaxyDataset(ROOT, split="train", policy="clean")
-val_dataset = GalaxyDataset(ROOT, split="validation")
-```
+| Experiment | Weighted F1 (offline) | Public LB |
+| --- | ---: | ---: |
+| CNN ensemble (ENS07) | 0.8506 (hold-out) | 0.7995 |
+| DINOv3 + SigLIP2 (60:40) | 0.8656 (OOF) | 0.8537 |
+| First teacher–student ensemble (60:40) | 0.8692 (OOF) | 0.8571 |
+| Shift-aware R1 geometric ensemble | 0.8654 (OOF) | 0.8802 |
+| **R2 geometric ensemble (10 models)** | 0.8678 (OOF) | **0.8818** |
+| **R1 + R2 uniform ensemble (20 models)** | 0.8687 (OOF) | **0.8818** |
 
-### Available Datasets
+**Key finding.** On the public split, shift-aware R1 geometric fusion reached 0.8802 versus 0.8571 for the earlier student ensemble, despite lower historical OOF F1. The 10-model and 20-model final ensembles tied at 0.8818; the 10-model variant uses half as many models. OOF-optimized weights increased OOF F1 to 0.8716 but reduced public F1 to 0.8792.
 
-| Split | Policy | Samples |
-|---|---|---:|
-| `train` | `clean` | 3,196 |
-| `train` | `strict_clean` | 2,479 |
-| `validation` | — | 799 |
-| `strict_validation` | — | 610 |
-| `test` | — | 14,736 |
+**Scope.** The pipeline uses unlabeled competition test images and is therefore transductive. Validation-based checkpoint selection, cross-fold calibration, single-seed evaluation and public-leaderboard feedback limit interpretation of the historical metrics. See [methodology and limitations](docs/methodology.md).
 
-Pass model-specific preprocessing or augmentation through the `transform` parameter.
+## Reproduce the analysis
 
-The loader returns `(image, label)` for labeled samples and `(image, id)` for test samples.
-
-Use the same primary validation set across experiments and report weighted F1. The strict validation subset provides an additional diagnostic metric.
-
-## Data Preparation
-
-The versioned CSV files in `data/` define quality annotations, cleaning policies and the fixed group-aware validation split:
-
-- `alien_annotations.csv`: manual contamination annotations.
-- `train_manifest.csv`: sample quality flags and cleaning policies.
-- `validation_split.csv`: fixed training and validation assignments.
-
-Original images and labels remain unchanged. The raw dataset is not currently supported as a training policy by the shared loader.
-
-### Reproducibility
-
-To reproduce the exploratory data analysis:
+With Python 3.11 or 3.12, from the repository root:
 
 ```bash
-uv run python src/an2dl_eda.py \
-    --source data/raw \
-    --output data/processed/eda_results
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r reproduction/requirements-cpu.txt
+python -m reproduction.replay --optimize
+python -m unittest discover -s tests -v
 ```
 
-Then run `notebooks/01_data_cleaning.ipynb` from top to bottom using the project environment.
+The CPU replay validates the clean manifest, held-out fold coverage and probability matrices, and recomputes the final OOF ensemble scores from archived predictions. No dataset images, pretrained weights or accelerator are required for this step. The tests also verify the two archived submission CSVs against their uploaded copies; they do not regenerate test predictions. Full test-probability replay and retraining require separate inputs; see the [reproduction guide](reproduction/README.md).
 
-The notebook uses the stored manual annotations and regenerates the dataset manifest and validation split. The first run may download pretrained EfficientNet-B0 weights.
+## Repository
 
-Statistical corruption flags do not prove that a sample is invalid. The group-aware split reduces detected near-duplicate leakage but does not guarantee that all related images have been identified.
+| Path | Purpose |
+| --- | --- |
+| [`reproduction/`](reproduction/) | Ten notebooks, training scripts, archived predictions and replay utilities |
+| [`E04 – distribution shift`](reproduction/E04_distribution_shift.ipynb) · [`E05 – shift-aware training`](reproduction/E05_shift_aware_training.ipynb) · [`E06 – final ensembles`](reproduction/E06_iterative_self_training.ipynb) | Core experimental narrative |
+| [`docs/methodology.md`](docs/methodology.md) | Experimental protocol, results and limitations |
+| [`docs/code-review.md`](docs/code-review.md) | Code quality, validation checks and remaining reproducibility gaps |
+| [`tests/`](tests/) | CPU regression and integrity tests |
 
-Keep the committed validation split fixed for all training comparisons.
+## Authors
+
+Luca Medea · Antonio Lauriano · Lorenzo De Simone · Nicola Iovino — team project for Artificial Neural Networks and Deep Learning, academic year 2026–27. See [individual contributions](docs/methodology.md#team-contributions).
+
+Raw competition images and model checkpoints are not included. Replay artifacts include competition-derived IDs, labels and predictions; redistribution remains subject to competition terms and contributor permissions. No open-source license is asserted. Historical outputs are distinguished from the CPU replay.

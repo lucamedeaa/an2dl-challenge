@@ -1,0 +1,22 @@
+{
+  "fold": 2,
+  "model": "convnext_base.dinov3_lvd1689m",
+  "selected_by": "weighted_f1",
+  "best_phase": "fine_tune",
+  "best_epoch": 17,
+  "parameters": 87576714,
+  "training_seconds": 2337.22,
+  "best_checkpoint": "best.pt",
+  "peak_memory_gib": 4.38,
+  "standard": {
+    "accuracy": 0.8598247809762203,
+    "macro_f1": 0.8198582901665411,
+    "weighted_f1": 0.8551806467832844
+  },
+  "tta": {
+    "accuracy": 0.8635794743429287,
+    "macro_f1": 0.8164815263270402,
+    "weighted_f1": 0.8595014168991797
+  },
+  "current_session_wall_seconds": 2410.12
+}

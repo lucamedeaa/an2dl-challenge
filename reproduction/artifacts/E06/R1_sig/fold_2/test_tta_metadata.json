@@ -1,0 +1,7 @@
+{
+  "checkpoint": "f20322d2f68915906c75c84af536d0e93de30a0db672fa4f7379f564d1b57c30",
+  "config": "642587ae12d9f9df19429faf24ef629df60c5b7f4549f7959c5bde1bab7e79e2",
+  "model": "vit_base_patch16_siglip_256.v2_webli",
+  "mode": "tta",
+  "ids": "55963a7c4ccecd049151fcc3d59bd6c388f4bf371acf8923e2ea902a342cbdea"
+}
