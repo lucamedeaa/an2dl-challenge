@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="634" viewBox="0 0 1120 634" role="img" aria-labelledby="title description">
+<title id="title">R1 + R2 uniform arithmetic ensemble</title>
+<desc id="description">Test-time inference with 20 trained fold-specific models. Each group consists of five folds with eight-view D4 probability averaging per model, followed by equal fold averaging. Four backbone-round groups are combined by equal-weight arithmetic mean. The final class is selected by argmax.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L7 3.5 L0 7 Z" fill="#526C80"/></marker></defs>
+<rect x="2" y="2" width="1116" height="630" rx="15" fill="#FFFFFF" stroke="#D6E0E7" stroke-width="1.2"/>
+<text x="28" y="34" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#172A3B" text-anchor="start">R1 + R2 uniform arithmetic ensemble</text>
+<text x="28" y="58" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#536777" text-anchor="start">Test-time inference  ·  10-class classification</text>
+<text x="1094" y="33" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#536777" text-anchor="end">20 MODEL CHECKPOINTS</text>
+<text x="85" y="77" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#536777" text-anchor="middle">INPUT</text>
+<text x="346" y="77" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#536777" text-anchor="middle">FIVE FOLD-SPECIFIC STUDENTS PER BLOCK</text>
+<text x="595" y="77" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#536777" text-anchor="middle">FOLD MEAN</text>
+<text x="802" y="77" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#536777" text-anchor="middle">ENSEMBLE FUSION</text>
+<text x="1004" y="77" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#536777" text-anchor="middle">OUTPUT</text>
+<rect x="25" y="269.0" width="120" height="114" rx="12" fill="#F5F8FB" stroke="#92A8B8" stroke-width="1.5"/>
+<path d="M60 297.0 l12 -9 h35 l-12 9 Z" fill="#E4EDF4" stroke="#718A9B" stroke-width="1.3"/>
+<path d="M95 297.0 l12 -9 v29 l-12 9 Z" fill="#B5C9D8" stroke="#718A9B" stroke-width="1.3"/>
+<rect x="60" y="297.0" width="35" height="29" rx="1" fill="#CFDEE8" stroke="#718A9B" stroke-width="1.3"/>
+<text x="85" y="349.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#172A3B" text-anchor="middle">RGB image</text>
+<text x="85" y="369.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#536777" text-anchor="middle">256 × 256</text>
+<path d="M145 326.0 H165" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M165 137 V515" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M165 137 H181" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="184" y="83" width="326" height="108" rx="12" fill="#F1F7FD" stroke="#2164A3" stroke-width="1.5"/>
+<text x="198" y="106" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#2164A3" text-anchor="start">DINOv3 ConvNeXt-B</text>
+<text x="496" y="104" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#2164A3" text-anchor="end">R1</text>
+<text x="198" y="123" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#536777" text-anchor="start">Input 384 × 384</text>
+<path d="M201,137 l8,-8 h33 l-8,8 Z" fill="#EEF6FD" stroke="#2164A3" stroke-width="1.2"/>
+<path d="M234,137 l8,-8 v31 l-8,8 Z" fill="#9FC2E3" stroke="#2164A3" stroke-width="1.2"/>
+<rect x="201" y="137" width="33" height="31" rx="2" fill="#DCECF9" stroke="#2164A3" stroke-width="1.2"/>
+<text x="217.5" y="157" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#2164A3" text-anchor="middle">0</text>
+<path d="M259,137 l8,-8 h33 l-8,8 Z" fill="#EEF6FD" stroke="#2164A3" stroke-width="1.2"/>
+<path d="M292,137 l8,-8 v31 l-8,8 Z" fill="#9FC2E3" stroke="#2164A3" stroke-width="1.2"/>
+<rect x="259" y="137" width="33" height="31" rx="2" fill="#DCECF9" stroke="#2164A3" stroke-width="1.2"/>
+<text x="275.5" y="157" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#2164A3" text-anchor="middle">1</text>
+<path d="M317,137 l8,-8 h33 l-8,8 Z" fill="#EEF6FD" stroke="#2164A3" stroke-width="1.2"/>
+<path d="M350,137 l8,-8 v31 l-8,8 Z" fill="#9FC2E3" stroke="#2164A3" stroke-width="1.2"/>
+<rect x="317" y="137" width="33" height="31" rx="2" fill="#DCECF9" stroke="#2164A3" stroke-width="1.2"/>
+<text x="333.5" y="157" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#2164A3" text-anchor="middle">2</text>
+<path d="M375,137 l8,-8 h33 l-8,8 Z" fill="#EEF6FD" stroke="#2164A3" stroke-width="1.2"/>
+<path d="M408,137 l8,-8 v31 l-8,8 Z" fill="#9FC2E3" stroke="#2164A3" stroke-width="1.2"/>
+<rect x="375" y="137" width="33" height="31" rx="2" fill="#DCECF9" stroke="#2164A3" stroke-width="1.2"/>
+<text x="391.5" y="157" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#2164A3" text-anchor="middle">3</text>
+<path d="M433,137 l8,-8 h33 l-8,8 Z" fill="#EEF6FD" stroke="#2164A3" stroke-width="1.2"/>
+<path d="M466,137 l8,-8 v31 l-8,8 Z" fill="#9FC2E3" stroke="#2164A3" stroke-width="1.2"/>
+<rect x="433" y="137" width="33" height="31" rx="2" fill="#DCECF9" stroke="#2164A3" stroke-width="1.2"/>
+<text x="449.5" y="157" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#2164A3" text-anchor="middle">4</text>
+<text x="347" y="184" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#536777" text-anchor="middle">8-view D4 TTA mean per checkpoint</text>
+<path d="M510 137 H529" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="532" y="104" width="127" height="66" rx="10" fill="#F4F7FA" stroke="#A3B4C1" stroke-width="1.5"/>
+<text x="595.5" y="131" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#172A3B" text-anchor="middle">Mean of 5</text>
+<text x="595.5" y="151" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#2164A3" text-anchor="middle">D₁ ∈ ℝ¹⁰</text>
+<path d="M659 137 H684" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M165 263 H181" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="184" y="209" width="326" height="108" rx="12" fill="#EDF9F8" stroke="#087F83" stroke-width="1.5"/>
+<text x="198" y="232" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#087F83" text-anchor="start">SigLIP2 ViT-B/16</text>
+<text x="496" y="230" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#087F83" text-anchor="end">R1</text>
+<text x="198" y="249" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#536777" text-anchor="start">Input 256 × 256</text>
+<path d="M201,263 l8,-8 h33 l-8,8 Z" fill="#F0FCFA" stroke="#087F83" stroke-width="1.2"/>
+<path d="M234,263 l8,-8 v31 l-8,8 Z" fill="#9BD3CE" stroke="#087F83" stroke-width="1.2"/>
+<rect x="201" y="263" width="33" height="31" rx="2" fill="#D5EFED" stroke="#087F83" stroke-width="1.2"/>
+<text x="217.5" y="283" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#087F83" text-anchor="middle">0</text>
+<path d="M259,263 l8,-8 h33 l-8,8 Z" fill="#F0FCFA" stroke="#087F83" stroke-width="1.2"/>
+<path d="M292,263 l8,-8 v31 l-8,8 Z" fill="#9BD3CE" stroke="#087F83" stroke-width="1.2"/>
+<rect x="259" y="263" width="33" height="31" rx="2" fill="#D5EFED" stroke="#087F83" stroke-width="1.2"/>
+<text x="275.5" y="283" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#087F83" text-anchor="middle">1</text>
+<path d="M317,263 l8,-8 h33 l-8,8 Z" fill="#F0FCFA" stroke="#087F83" stroke-width="1.2"/>
+<path d="M350,263 l8,-8 v31 l-8,8 Z" fill="#9BD3CE" stroke="#087F83" stroke-width="1.2"/>
+<rect x="317" y="263" width="33" height="31" rx="2" fill="#D5EFED" stroke="#087F83" stroke-width="1.2"/>
+<text x="333.5" y="283" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#087F83" text-anchor="middle">2</text>
+<path d="M375,263 l8,-8 h33 l-8,8 Z" fill="#F0FCFA" stroke="#087F83" stroke-width="1.2"/>
+<path d="M408,263 l8,-8 v31 l-8,8 Z" fill="#9BD3CE" stroke="#087F83" stroke-width="1.2"/>
+<rect x="375" y="263" width="33" height="31" rx="2" fill="#D5EFED" stroke="#087F83" stroke-width="1.2"/>
+<text x="391.5" y="283" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#087F83" text-anchor="middle">3</text>
+<path d="M433,263 l8,-8 h33 l-8,8 Z" fill="#F0FCFA" stroke="#087F83" stroke-width="1.2"/>
+<path d="M466,263 l8,-8 v31 l-8,8 Z" fill="#9BD3CE" stroke="#087F83" stroke-width="1.2"/>
+<rect x="433" y="263" width="33" height="31" rx="2" fill="#D5EFED" stroke="#087F83" stroke-width="1.2"/>
+<text x="449.5" y="283" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#087F83" text-anchor="middle">4</text>
+<text x="347" y="310" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#536777" text-anchor="middle">8-view D4 TTA mean per checkpoint</text>
+<path d="M510 263 H529" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="532" y="230" width="127" height="66" rx="10" fill="#F4F7FA" stroke="#A3B4C1" stroke-width="1.5"/>
+<text x="595.5" y="257" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#172A3B" text-anchor="middle">Mean of 5</text>
+<text x="595.5" y="277" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#087F83" text-anchor="middle">S₁ ∈ ℝ¹⁰</text>
+<path d="M659 263 H684" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M165 389 H181" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="184" y="335" width="326" height="108" rx="12" fill="#F1F7FD" stroke="#2164A3" stroke-width="1.5"/>
+<text x="198" y="358" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#2164A3" text-anchor="start">DINOv3 ConvNeXt-B</text>
+<text x="496" y="356" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#2164A3" text-anchor="end">R2</text>
+<text x="198" y="375" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#536777" text-anchor="start">Input 384 × 384</text>
+<path d="M201,389 l8,-8 h33 l-8,8 Z" fill="#EEF6FD" stroke="#2164A3" stroke-width="1.2"/>
+<path d="M234,389 l8,-8 v31 l-8,8 Z" fill="#9FC2E3" stroke="#2164A3" stroke-width="1.2"/>
+<rect x="201" y="389" width="33" height="31" rx="2" fill="#DCECF9" stroke="#2164A3" stroke-width="1.2"/>
+<text x="217.5" y="409" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#2164A3" text-anchor="middle">0</text>
+<path d="M259,389 l8,-8 h33 l-8,8 Z" fill="#EEF6FD" stroke="#2164A3" stroke-width="1.2"/>
+<path d="M292,389 l8,-8 v31 l-8,8 Z" fill="#9FC2E3" stroke="#2164A3" stroke-width="1.2"/>
+<rect x="259" y="389" width="33" height="31" rx="2" fill="#DCECF9" stroke="#2164A3" stroke-width="1.2"/>
+<text x="275.5" y="409" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#2164A3" text-anchor="middle">1</text>
+<path d="M317,389 l8,-8 h33 l-8,8 Z" fill="#EEF6FD" stroke="#2164A3" stroke-width="1.2"/>
+<path d="M350,389 l8,-8 v31 l-8,8 Z" fill="#9FC2E3" stroke="#2164A3" stroke-width="1.2"/>
+<rect x="317" y="389" width="33" height="31" rx="2" fill="#DCECF9" stroke="#2164A3" stroke-width="1.2"/>
+<text x="333.5" y="409" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#2164A3" text-anchor="middle">2</text>
+<path d="M375,389 l8,-8 h33 l-8,8 Z" fill="#EEF6FD" stroke="#2164A3" stroke-width="1.2"/>
+<path d="M408,389 l8,-8 v31 l-8,8 Z" fill="#9FC2E3" stroke="#2164A3" stroke-width="1.2"/>
+<rect x="375" y="389" width="33" height="31" rx="2" fill="#DCECF9" stroke="#2164A3" stroke-width="1.2"/>
+<text x="391.5" y="409" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#2164A3" text-anchor="middle">3</text>
+<path d="M433,389 l8,-8 h33 l-8,8 Z" fill="#EEF6FD" stroke="#2164A3" stroke-width="1.2"/>
+<path d="M466,389 l8,-8 v31 l-8,8 Z" fill="#9FC2E3" stroke="#2164A3" stroke-width="1.2"/>
+<rect x="433" y="389" width="33" height="31" rx="2" fill="#DCECF9" stroke="#2164A3" stroke-width="1.2"/>
+<text x="449.5" y="409" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#2164A3" text-anchor="middle">4</text>
+<text x="347" y="436" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#536777" text-anchor="middle">8-view D4 TTA mean per checkpoint</text>
+<path d="M510 389 H529" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="532" y="356" width="127" height="66" rx="10" fill="#F4F7FA" stroke="#A3B4C1" stroke-width="1.5"/>
+<text x="595.5" y="383" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#172A3B" text-anchor="middle">Mean of 5</text>
+<text x="595.5" y="403" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#2164A3" text-anchor="middle">D₂ ∈ ℝ¹⁰</text>
+<path d="M659 389 H684" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M165 515 H181" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="184" y="461" width="326" height="108" rx="12" fill="#EDF9F8" stroke="#087F83" stroke-width="1.5"/>
+<text x="198" y="484" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#087F83" text-anchor="start">SigLIP2 ViT-B/16</text>
+<text x="496" y="482" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#087F83" text-anchor="end">R2</text>
+<text x="198" y="501" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#536777" text-anchor="start">Input 256 × 256</text>
+<path d="M201,515 l8,-8 h33 l-8,8 Z" fill="#F0FCFA" stroke="#087F83" stroke-width="1.2"/>
+<path d="M234,515 l8,-8 v31 l-8,8 Z" fill="#9BD3CE" stroke="#087F83" stroke-width="1.2"/>
+<rect x="201" y="515" width="33" height="31" rx="2" fill="#D5EFED" stroke="#087F83" stroke-width="1.2"/>
+<text x="217.5" y="535" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#087F83" text-anchor="middle">0</text>
+<path d="M259,515 l8,-8 h33 l-8,8 Z" fill="#F0FCFA" stroke="#087F83" stroke-width="1.2"/>
+<path d="M292,515 l8,-8 v31 l-8,8 Z" fill="#9BD3CE" stroke="#087F83" stroke-width="1.2"/>
+<rect x="259" y="515" width="33" height="31" rx="2" fill="#D5EFED" stroke="#087F83" stroke-width="1.2"/>
+<text x="275.5" y="535" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#087F83" text-anchor="middle">1</text>
+<path d="M317,515 l8,-8 h33 l-8,8 Z" fill="#F0FCFA" stroke="#087F83" stroke-width="1.2"/>
+<path d="M350,515 l8,-8 v31 l-8,8 Z" fill="#9BD3CE" stroke="#087F83" stroke-width="1.2"/>
+<rect x="317" y="515" width="33" height="31" rx="2" fill="#D5EFED" stroke="#087F83" stroke-width="1.2"/>
+<text x="333.5" y="535" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#087F83" text-anchor="middle">2</text>
+<path d="M375,515 l8,-8 h33 l-8,8 Z" fill="#F0FCFA" stroke="#087F83" stroke-width="1.2"/>
+<path d="M408,515 l8,-8 v31 l-8,8 Z" fill="#9BD3CE" stroke="#087F83" stroke-width="1.2"/>
+<rect x="375" y="515" width="33" height="31" rx="2" fill="#D5EFED" stroke="#087F83" stroke-width="1.2"/>
+<text x="391.5" y="535" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#087F83" text-anchor="middle">3</text>
+<path d="M433,515 l8,-8 h33 l-8,8 Z" fill="#F0FCFA" stroke="#087F83" stroke-width="1.2"/>
+<path d="M466,515 l8,-8 v31 l-8,8 Z" fill="#9BD3CE" stroke="#087F83" stroke-width="1.2"/>
+<rect x="433" y="515" width="33" height="31" rx="2" fill="#D5EFED" stroke="#087F83" stroke-width="1.2"/>
+<text x="449.5" y="535" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#087F83" text-anchor="middle">4</text>
+<text x="347" y="562" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#536777" text-anchor="middle">8-view D4 TTA mean per checkpoint</text>
+<path d="M510 515 H529" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="532" y="482" width="127" height="66" rx="10" fill="#F4F7FA" stroke="#A3B4C1" stroke-width="1.5"/>
+<text x="595.5" y="509" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#172A3B" text-anchor="middle">Mean of 5</text>
+<text x="595.5" y="529" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#087F83" text-anchor="middle">S₂ ∈ ℝ¹⁰</text>
+<path d="M659 515 H684" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M684 137 V515" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M684 326.0 H705" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="708" y="263.0" width="190" height="126" rx="13" fill="#FFF5E5" stroke="#956018" stroke-width="1.6"/>
+<text x="803" y="292.0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#956018" text-anchor="middle">Arithmetic mean</text>
+<text x="803" y="315.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#172A3B" text-anchor="middle">25% each</text>
+<text x="803" y="339.0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#172A3B" text-anchor="middle">q = (D₁+S₁+D₂+S₂)/4</text>
+<text x="803" y="363.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#536777" text-anchor="middle">Normalize to sum 1</text>
+<path d="M898 326.0 H927" fill="none" stroke="#526C80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="930" y="279.0" width="148" height="94" rx="12" fill="#EDF3F7" stroke="#7694AA" stroke-width="1.5"/>
+<text x="1004" y="309.0" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#172A3B" text-anchor="middle">argmax(q)</text>
+<text x="1004" y="334.0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#536777" text-anchor="middle">Predicted class</text>
+<text x="1004" y="354.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#172A3B" text-anchor="middle">0–9</text>
+<text x="28" y="618" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#536777" text-anchor="start">D4 = four quarter-turn rotations × two reflection states; probability averaging after softmax.</text>
+</svg>

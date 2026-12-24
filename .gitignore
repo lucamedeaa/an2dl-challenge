@@ -8,6 +8,10 @@ __pycache__/
 .DS_Store
 .env
 .env.*
+kaggle.json
+*.pem
+*.key
+*.bundle
 
 # Local data, outputs and checkpoints
 **/data/raw

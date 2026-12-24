@@ -29,4 +29,8 @@ This review covers all ten submitted notebooks, their archived replay inputs, an
 
 A complete retraining audit needs authorized access to the competition images, separate replay archive and historical checkpoints/weights. Exact test submission regeneration and SHIFT02 feature-discriminator refitting were not independently executed here; the notebook retains the original results and commands. The GitHub CI workflow is intended to run the CPU checks, not train the 20 models.
 
-Before making this private repository public, obtain all contributors' approval and confirm competition/data/model redistribution terms. Review Git history separately: removing files from the current tree does not remove earlier commits or notebook image outputs from history. Replay CSVs contain competition-derived identifiers, ground-truth training labels and predictions; they do not contain raw images or test ground-truth labels. No open-source license is asserted without agreement from all contributors.
+## Publication hygiene
+
+The reachable pre-publication Git history was audited separately from the current checkout. Historical embedded image outputs, input-derived standalone figures and internal planning documents were removed, and workstation-specific paths were normalized. The original code, commit messages, author attribution and experimental replay inputs were preserved (except for the documented path normalization). Numerical validation results were not changed.
+
+Replay CSVs contain competition-derived identifiers, ground-truth training labels and predictions, not raw images or test ground-truth labels. The [Apache-2.0 license](../LICENSE) covers only [original team code](../LICENSE-SCOPE.md); it does not license the competition-derived data, third-party materials or historical notebook outputs.

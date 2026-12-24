@@ -18,6 +18,16 @@ The public and private scores are reported by the team for the completed [Kaggle
 - **Shift-aware training:** a photometric discriminator reached **0.9625 AUROC**; approximately 22% of training images were flagged as noisy versus 2% of test images. We introduced channel permutations, color jitter and class-independent noise injection, and excluded 3,060 chromatically anomalous test images from R1 pseudo-labels.
 - **Inference:** dihedral test-time augmentation, five-fold probability averaging and arithmetic/geometric fusion.
 
+## Final ensemble architectures
+
+Each block consists of five separately trained fold-specific student models. At test time, each checkpoint averages the softmax probabilities of eight D4 views; the five checkpoint predictions are then averaged before the final fusion.
+
+![R2 geometric ensemble: five DINOv3 and five SigLIP2 round-2 checkpoints, D4 test-time augmentation, five-fold means and equal-weight normalized geometric fusion.](docs/figures/ensemble-r2-geometric.svg)
+
+Geometric fusion is computed in log space with a probability floor of `1e-12`.
+
+![R1 and R2 uniform arithmetic ensemble: four backbone-round blocks of five checkpoints, D4 test-time augmentation, five-fold means and equal-weight arithmetic fusion.](docs/figures/ensemble-r1-r2-arithmetic.svg)
+
 ## Results
 
 | Experiment | Weighted F1 (offline) | Public LB |
@@ -61,4 +71,8 @@ The CPU replay validates the clean manifest, held-out fold coverage and probabil
 
 Luca Medea · Antonio Lauriano · Lorenzo De Simone · Nicola Iovino — team project for Artificial Neural Networks and Deep Learning, academic year 2026–27. See [individual contributions](docs/methodology.md#team-contributions).
 
-Raw competition images and model checkpoints are not included. Replay artifacts include competition-derived IDs, labels and predictions; redistribution remains subject to competition terms and contributor permissions. No open-source license is asserted. Historical outputs are distinguished from the CPU replay.
+## License
+
+Original team code is licensed under [Apache-2.0](LICENSE). See [license scope](LICENSE-SCOPE.md) for exclusions and [NOTICE](NOTICE) for attribution.
+
+Raw competition images and model checkpoints are not included. Replay artifacts contain competition-derived IDs, labels and predictions, which are not covered by the code license and remain subject to competition terms. Historical outputs are distinguished from the CPU replay.
