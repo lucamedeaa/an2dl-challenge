@@ -10,14 +10,19 @@ __pycache__/
 .env.*
 
 # Local data, outputs and checkpoints
-**/data/raw/
-**/data/processed/
-**/code/data/
-**/code/results/
-**/results/
-**/generated/
+**/data/raw
+**/data/processed
+**/code/data
+**/code/results
+**/results
+**/generated
 *.pt
 *.pth
 *.ckpt
 *.safetensors
 *.zip
+
+# Generated staging manifests (archived originals live under artifacts/)
+/reproduction/data/train_manifest.csv
+/reproduction/data/validation_split.csv
+/reproduction/data/cv_folds.csv

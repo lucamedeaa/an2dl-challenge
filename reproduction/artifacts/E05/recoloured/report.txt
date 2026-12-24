@@ -25,4 +25,4 @@ model         TV normal vs anomalous   predicted shares on anomalous - normal (c
 baseline                       0.174   +0.047 +0.010 +0.054 +0.023 -0.003 -0.051 -0.058 -0.053 -0.010 +0.040
 colornoise_noanom                   0.162   +0.032 +0.019 +0.048 +0.018 -0.002 -0.046 -0.054 -0.049 -0.011 +0.045
 colornoise_noanom_clean                   0.162   +0.028 +0.020 +0.050 +0.019 -0.003 -0.045 -0.054 -0.048 -0.012 +0.046
-Single-fold submissions (test_tta argmax) in C:\Users\nicol\Desktop\POLIMI\MAGISTRALE\1 ANNO\ANNDL\an2dl-challenge\results\shift_pilot\submissions
+Single-fold submissions (test_tta argmax) in results/shift_pilot/submissions

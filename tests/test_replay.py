@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from reproduction.replay import ARTIFACTS, PROBS, fuse, load_block, load_manifest, load_predictions, replay, validate_probabilities
+from reproduction.replay import ARTIFACTS, PROBS, SUBMISSIONS, SUBMISSION_NAMES, fuse, load_block, load_manifest, load_predictions, replay, validate_probabilities, verify_submission_copies
 
 
 class ReplayTests(unittest.TestCase):
@@ -24,8 +24,9 @@ class ReplayTests(unittest.TestCase):
             "R1 geometric (50:50)": 0.8654,
             "R2 geometric (50:50)": 0.8678,
             "R1+R2 uniform arithmetic": 0.8687,
+            "R1+R2 OOF-optimized arithmetic": 0.8716,
         }
-        self.assertEqual({name: round(value, 4) for name, value in replay().items()}, expected)
+        self.assertEqual({name: round(value, 4) for name, value in replay(optimize=True).items()}, expected)
 
     def test_geometric_and_arithmetic_fusion(self):
         a = np.array([[0.9, 0.1] + [0.0] * 8])
@@ -76,6 +77,36 @@ class ReplayTests(unittest.TestCase):
             frame.to_csv(dest, index=False)
             with self.assertRaisesRegex(ValueError, "Incorrect held-out IDs"):
                 load_block(path, "R2_dino", load_manifest())
+
+    def test_inconsistent_cleaning_policy_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            shutil.copyfile(ARTIFACTS / "cv_folds.csv", path / "cv_folds.csv")
+            manifest = pd.read_csv(ARTIFACTS / "train_manifest.csv")
+            excluded = manifest.index[manifest.alien_confirmed][0]
+            manifest.loc[excluded, "keep_clean"] = True
+            manifest.to_csv(path / "train_manifest.csv", index=False)
+            with self.assertRaisesRegex(ValueError, "Clean policy"):
+                load_manifest(path)
+
+    def test_missing_prediction_columns_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "missing.csv"
+            pd.DataFrame([{"id": "train_1", "label": 0}]).to_csv(path, index=False)
+            with self.assertRaisesRegex(ValueError, "Missing columns"):
+                load_predictions(path)
+
+    def test_submission_archive_integrity(self):
+        verify_submission_copies()
+
+    def test_modified_submission_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            shutil.copytree(SUBMISSIONS, path, dirs_exist_ok=True)
+            submission = path / SUBMISSION_NAMES[0]
+            submission.write_bytes(submission.read_bytes() + b"\n")
+            with self.assertRaisesRegex(ValueError, "differs from uploaded copy"):
+                verify_submission_copies(path)
 
     def test_predictions_have_expected_classes(self):
         path = ARTIFACTS / "E06/R2_dino/fold_0/tta_predictions.csv"

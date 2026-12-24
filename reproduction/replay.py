@@ -8,17 +8,25 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.metrics import f1_score
+from threadpoolctl import threadpool_limits
 
 ARTIFACTS = Path(__file__).resolve().parent / "artifacts"
 CLASSES = tuple(range(10))
 PROBS = [f"p_{i}" for i in CLASSES]
 FOLDS = tuple(range(5))
 BLOCKS = {"D1": "R1_dino", "S1": "R1_sig", "D2": "R2_dino", "S2": "R2_sig"}
+SUBMISSION_NAMES = ("dinov3_siglip2_r2_5fold_geo_50_50_tta.csv", "R1R2_equal_arith.csv")
+SUBMISSIONS = Path(__file__).resolve().parent / "submissions"
 
 
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def require_columns(frame, columns, path):
+    missing = set(columns) - set(frame.columns)
+    require(not missing, f"Missing columns in {path}: {sorted(missing)}")
 
 
 def validate_probabilities(values):
@@ -33,8 +41,15 @@ def load_manifest(artifacts=ARTIFACTS):
     source = artifacts / "cv_folds.csv"
     folds = pd.read_csv(source, dtype={"id": str, "group_id": str})
     manifest = pd.read_csv(artifacts / "train_manifest.csv", dtype={"id": str, "group_id": str})
-    require(len(manifest) == 4328 and manifest.id.is_unique, "Training manifest must contain 4,328 unique IDs")
+    require_columns(folds, ["id", "label", "group_id", "fold"], source)
+    require_columns(manifest, ["id", "label", "group_id", "alien_confirmed", "blank_confirmed", "keep_clean"], artifacts / "train_manifest.csv")
+    require(len(manifest) == 4328 and manifest.id.notna().all() and manifest.id.is_unique, "Training manifest must contain 4,328 unique IDs")
+    require(manifest.label.isin(CLASSES).all(), "Invalid training labels")
+    for flag in ("alien_confirmed", "blank_confirmed", "keep_clean"):
+        require(pd.api.types.is_bool_dtype(manifest[flag]) and not manifest[flag].isna().any(), f"Invalid boolean flag: {flag}")
     require(int(manifest.alien_confirmed.sum()) == 332 and int(manifest.blank_confirmed.sum()) == 1, "Unexpected cleaning counts")
+    require(not (manifest.alien_confirmed & manifest.blank_confirmed).any(), "Exclusion flags overlap")
+    require(manifest.keep_clean.equals(~(manifest.alien_confirmed | manifest.blank_confirmed)), "Clean policy disagrees with exclusion flags")
     clean = manifest.loc[manifest.keep_clean, ["id", "label", "group_id"]].sort_values("id").reset_index(drop=True)
     folds = folds.sort_values("id").reset_index(drop=True)
     require(len(folds) == 3995 and folds.id.is_unique, "Expected 3,995 unique held-out IDs")
@@ -49,7 +64,8 @@ def load_manifest(artifacts=ARTIFACTS):
 
 def load_predictions(path):
     df = pd.read_csv(path, dtype={"id": str})
-    require(not df.id.isna().any() and df.id.is_unique, f"Missing or duplicate IDs in {path}")
+    require_columns(df, ["id", "label", *PROBS], path)
+    require(df.id.notna().all() and df.id.str.strip().ne("").all() and df.id.is_unique, f"Missing or duplicate IDs in {path}")
     require(df.label.isin(CLASSES).all(), f"Invalid class labels in {path}")
     p = validate_probabilities(df[PROBS])
     if "pred" in df:
@@ -66,6 +82,8 @@ def load_block(artifacts, block, folds):
         df = load_predictions(path)
         require(df.index.equals(expected.index), f"Incorrect held-out IDs in {path}")
         require(np.array_equal(df.label, expected.label), f"Incorrect labels in {path}")
+        if "fold" in df:
+            require(df.fold.eq(k).all(), f"Incorrect fold metadata in {path}")
         parts.append(df[PROBS])
     return validate_probabilities(pd.concat(parts).sort_index().to_numpy())
 
@@ -104,8 +122,28 @@ def replay(artifacts=ARTIFACTS, *, optimize=False):
         stack = np.stack(list(p.values()))
         # Same constrained 0.05 grid as the historical E06 notebook.
         grid = (np.array(w) / 20 for w in itertools.product(range(10), repeat=4) if sum(w) == 20)
-        result["R1+R2 OOF-optimized arithmetic"] = max(weighted_f1(y, np.tensordot(w, stack, 1)) for w in grid)
+        # The grid uses many small BLAS operations; avoid thread oversubscription.
+        with threadpool_limits(limits=1, user_api="blas"):
+            result["R1+R2 OOF-optimized arithmetic"] = max(weighted_f1(y, np.tensordot(w, stack, 1)) for w in grid)
     return result
+
+
+def verify_submission_copies(submissions=SUBMISSIONS):
+    """Verify shipped CSVs against their archived uploaded copies, not test labels."""
+    reference_ids = None
+    for name in SUBMISSION_NAMES:
+        path = submissions / name
+        uploaded = submissions / "kaggle_uploaded" / name
+        require(path.read_bytes() == uploaded.read_bytes(), f"Archived submission differs from uploaded copy: {name}")
+        frame = pd.read_csv(path, dtype={"id": str})
+        require(list(frame.columns) == ["id", "label"], f"Invalid submission schema: {name}")
+        require(len(frame) == 14736 and frame.id.notna().all() and frame.id.is_unique, f"Invalid test ID coverage: {name}")
+        require(frame.label.isin(CLASSES).all(), f"Invalid submitted class labels: {name}")
+        ids = pd.Index(frame.id).sort_values()
+        if reference_ids is None:
+            reference_ids = ids
+        else:
+            require(ids.equals(reference_ids), "Submission test IDs disagree")
 
 
 def main():
