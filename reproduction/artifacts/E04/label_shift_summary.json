@@ -1,0 +1,131 @@
+{
+  "oof": [
+    "results/cv_dinov3_student/aggregate/oof_tta.csv:0.6",
+    "results/cv_siglip2_base_256_student/aggregate/oof_tta.csv:0.4"
+  ],
+  "test": [
+    "results/cv_dinov3_student/aggregate/test_tta.csv:0.6",
+    "results/cv_siglip2_base_256_student/aggregate/test_tta.csv:0.4"
+  ],
+  "soft_bbse": true,
+  "pi_train": [
+    0.0458,
+    0.0783,
+    0.1767,
+    0.1615,
+    0.014,
+    0.1374,
+    0.1354,
+    0.1114,
+    0.0601,
+    0.0793
+  ],
+  "pi_test_bbse": [
+    0.0696,
+    0.0985,
+    0.1499,
+    0.1077,
+    0.0244,
+    0.1071,
+    0.0713,
+    0.1904,
+    0.08,
+    0.101
+  ],
+  "pi_test_bbse_interval": [
+    [
+      0.0637,
+      0.0933,
+      0.1439,
+      0.1026,
+      0.0219,
+      0.1003,
+      0.0667,
+      0.1832,
+      0.0756,
+      0.0958
+    ],
+    [
+      0.0758,
+      0.1032,
+      0.156,
+      0.1125,
+      0.027,
+      0.1133,
+      0.0769,
+      0.1979,
+      0.0843,
+      0.1066
+    ]
+  ],
+  "pi_test_em": [
+    0.0636,
+    0.1011,
+    0.1473,
+    0.0944,
+    0.0517,
+    0.0952,
+    0.0555,
+    0.2044,
+    0.0837,
+    0.1031
+  ],
+  "simulation": {
+    "0.0": {
+      "weighted_f1": 0.8574008224083076,
+      "gain": 0.0,
+      "p_gain_positive": 0.0,
+      "no_shift_control_gain": 0.0
+    },
+    "0.25": {
+      "weighted_f1": 0.8601335925239849,
+      "gain": 0.00273277011567731,
+      "p_gain_positive": 0.795,
+      "no_shift_control_gain": -0.00017155581734018543
+    },
+    "0.5": {
+      "weighted_f1": 0.8615056312446526,
+      "gain": 0.004104808836345188,
+      "p_gain_positive": 0.725,
+      "no_shift_control_gain": 0.0005159384857100768
+    },
+    "0.75": {
+      "weighted_f1": 0.8629086634340006,
+      "gain": 0.005507841025693252,
+      "p_gain_positive": 0.795,
+      "no_shift_control_gain": 0.0004245596131388085
+    },
+    "1.0": {
+      "weighted_f1": 0.8620731713937815,
+      "gain": 0.0046723489854739305,
+      "p_gain_positive": 0.635,
+      "no_shift_control_gain": -0.0005875465032437743
+    }
+  },
+  "alpha": 0.75,
+  "test_labels_changed": 458,
+  "predicted_counts_before": [
+    625,
+    1513,
+    2309,
+    1758,
+    330,
+    1639,
+    1248,
+    2589,
+    1202,
+    1523
+  ],
+  "predicted_counts_after": [
+    690,
+    1510,
+    2298,
+    1683,
+    364,
+    1556,
+    1031,
+    2877,
+    1205,
+    1522
+  ]
+}

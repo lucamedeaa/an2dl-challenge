@@ -1,0 +1,43 @@
+{
+  "shift_aug": "colornoise",
+  "color": {
+    "p_perm": 0.5,
+    "p_gain": 0.5,
+    "gain": [
+      0.6,
+      1.4
+    ],
+    "p_jitter": 0.8,
+    "hue": 0.5,
+    "saturation": [
+      0.3,
+      1.7
+    ],
+    "brightness": [
+      0.7,
+      1.2
+    ],
+    "contrast": [
+      0.8,
+      1.2
+    ],
+    "p_gray": 0.1,
+    "p_blur": 0.3,
+    "blur_sigma": [
+      0.1,
+      0.6
+    ]
+  },
+  "noise": {
+    "p": 0.3,
+    "gamma": [
+      0.5,
+      0.9
+    ],
+    "sigma": [
+      0.02,
+      0.08
+    ]
+  },
+  "where": "training transforms only (real and pseudo-labelled), right before Normalize"
+}
