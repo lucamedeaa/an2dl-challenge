@@ -1,0 +1,7 @@
+-r requirements-replay.txt
+# Install the hardware-appropriate torch and torchvision builds separately first.
+# timm version recorded in the historical Colornoise/CV configs:
+timm==1.0.31
+transformers
+huggingface_hub
+safetensors
